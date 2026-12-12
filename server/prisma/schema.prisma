@@ -1,0 +1,41 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model NewsSource {
+  id         Int      @id @default(autoincrement())
+  name       String   @unique
+  websiteUrl String
+  feedUrl    String
+  sourceType String
+  createdAt  DateTime @default(now())
+  news News[]
+}
+
+
+
+model News {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?
+  url         String     @unique
+  image       String?
+  publishedAt DateTime
+  createdAt   DateTime   @default(now())
+  category    String?
+
+  sourceId    Int
+  source      NewsSource @relation(fields: [sourceId], references: [id])
+}
